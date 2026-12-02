@@ -192,8 +192,11 @@ def score_requests(requests: pd.DataFrame) -> pd.DataFrame:
 def summarize_runs(requests: pd.DataFrame, runs: pd.DataFrame) -> pd.DataFrame:
     measured = requests.loc[requests["measured"]].copy()
     rows: list[dict[str, Any]] = []
+    run_metadata = runs.drop_duplicates("run_id").set_index("run_id", drop=False)
     for run_id, group in measured.groupby("run_id", sort=True):
-        run = runs.loc[runs["run_id"].eq(run_id)].iloc[0]
+        if run_id not in run_metadata.index:
+            raise IndexError("single positional indexer is out-of-bounds")
+        run = run_metadata.loc[run_id]
         successful = group.loc[group["success"]]
         if successful.empty:
             raise ValueError(f"run has no successful requests: {run_id}")
@@ -219,16 +222,15 @@ def summarize_points(
 ) -> pd.DataFrame:
     measured = requests.loc[requests["measured"]].copy()
     rows: list[dict[str, Any]] = []
+    request_groups = measured.groupby(["config_id", "concurrency"], sort=False).indices
+    run_groups = runs.groupby(["config_id", "concurrency"], sort=False).indices
     configurations = sorted(runs["config_id"].unique())
     concurrencies = sorted(int(value) for value in runs["concurrency"].unique())
     for config_index, config_id in enumerate(configurations):
         for concurrency_index, concurrency in enumerate(concurrencies):
-            group = measured.loc[
-                measured["config_id"].eq(config_id) & measured["concurrency"].eq(concurrency)
-            ]
-            point_runs = runs.loc[
-                runs["config_id"].eq(config_id) & runs["concurrency"].eq(concurrency)
-            ]
+            key = (config_id, concurrency)
+            group = measured.iloc[request_groups.get(key, [])]
+            point_runs = runs.iloc[run_groups.get(key, [])]
             if len(group) != 192 or len(point_runs) != 3:
                 raise ValueError(f"incomplete aggregate point: {config_id} c{concurrency}")
             successful = group.loc[group["success"]]
