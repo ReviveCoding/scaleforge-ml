@@ -7,7 +7,6 @@ Write-Output "=== Windows ==="
 [Environment]::OSVersion.VersionString
 $PSVersionTable.PSVersion.ToString()
 git --version
-codex --version
 
 Write-Output "=== Windows GPU visibility ==="
 nvidia-smi --query-gpu=name,driver_version,memory.total,memory.free --format=csv,noheader,nounits
