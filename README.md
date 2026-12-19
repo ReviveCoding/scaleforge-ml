@@ -67,7 +67,7 @@ The service objectives are ScaleForge experimental SLOs, not Google SLOs: p95 TT
 Use Windows for repository control and WSL2 Ubuntu for all Linux-native CUDA/vLLM work. The training environment is `.venv`; the isolated serving environment is `.venv-serve`. Do not install native-Windows vLLM.
 
 ```bash
-cd /mnt/c/Users/bjw-0/Downloads/scaleforge-ml
+cd "$(git rev-parse --show-toplevel)" || exit 1
 .venv/bin/python -m ruff check src tests scripts api ui
 .venv/bin/python -m mypy src
 .venv/bin/python -m pytest
