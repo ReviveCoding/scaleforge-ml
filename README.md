@@ -2,7 +2,9 @@
 
 [![CPU CI](https://github.com/ReviveCoding/scaleforge-ml/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ReviveCoding/scaleforge-ml/actions/workflows/ci.yml)
 
-ScaleForge-ML is an evidence-first Transformer training and serving project built around one question: can model quality and systems performance improve together without sacrificing reproducibility, reliability, or honest release decisions? It exercises the complete local lifecycle for `Qwen/Qwen2.5-1.5B-Instruct` on GSM8K and MATH-500: provenance-controlled data, deterministic baselines, LoRA adaptation, protected evaluation, PyTorch profiling and compilation, FastAPI/vLLM serving, load testing, statistical analysis, and fail-closed evidence release.
+ScaleForge-ML measures training speed, memory use and answer quality separately for `Qwen/Qwen2.5-1.5B-Instruct` on GSM8K and MATH-500. Dynamic padding and `torch.compile` raised median throughput from 987.84 to 4,430.60 non-padding tokens/s over fixed-width BF16 eager training and reduced median peak allocated GPU memory by 34.29%. In a separate quality comparison, LoRA lowered GSM8K exact match from 66.64% to 49.43%. [Experiment report](FINAL_TECHNICAL_REPORT.md)
+
+The code covers deterministic baselines, LoRA training, protected evaluation, PyTorch profiling, FastAPI and vLLM serving, load tests and release checks.
 
 ## Strongest verified results
 
