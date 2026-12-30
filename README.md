@@ -2,7 +2,15 @@
 
 [![CPU CI](https://github.com/ReviveCoding/scaleforge-ml/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ReviveCoding/scaleforge-ml/actions/workflows/ci.yml)
 
-ScaleForge-ML measures training speed, memory use and answer quality separately for `Qwen/Qwen2.5-1.5B-Instruct` on GSM8K and MATH-500. Dynamic padding and `torch.compile` raised median throughput from 987.84 to 4,430.60 non-padding tokens/s over fixed-width BF16 eager training and reduced median peak allocated GPU memory by 34.29%. In a separate quality comparison, LoRA lowered GSM8K exact match from 66.64% to 49.43%. [Experiment report](FINAL_TECHNICAL_REPORT.md)
+ScaleForge-ML measures training speed, memory use and answer quality separately for `Qwen/Qwen2.5-1.5B-Instruct` on GSM8K and MATH-500. The training comparison used three paired runs on one RTX 4090 Laptop GPU. [Experiment report](FINAL_TECHNICAL_REPORT.md)
+
+| Measurement | Baseline | Alternative |
+| --- | ---: | ---: |
+| Median steady throughput in non-padding tokens/s | 987.84 with fixed-width BF16 eager training | 4,430.60 with dynamic padding and `torch.compile` |
+| Median peak GPU memory allocated in the same runs | 12,108 MiB | 7,956 MiB (34.29% less) |
+| GSM8K exact match in a separate evaluation | 66.64% with the frozen model | 49.43% with LoRA |
+
+The median estimate for recovering compilation time was 173 training steps.
 
 The code covers deterministic baselines, LoRA training, protected evaluation, PyTorch profiling, FastAPI and vLLM serving, load tests and release checks.
 
